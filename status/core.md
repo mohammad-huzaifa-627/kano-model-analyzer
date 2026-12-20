@@ -1,11 +1,11 @@
 # core status
 Owner files: classifier.py, analysis.py
-- [ ] MATRIX
-- [ ] classify
-- [ ] dominant_category
-- [ ] calculate_better_worse
-- [ ] summarize_feature
-- [ ] analyze_survey
-- [ ] rank_features
-- [ ] tests
-Notes: None
+- [x] MATRIX
+- [x] classify
+- [x] dominant_category
+- [x] calculate_better_worse
+- [x] summarize_feature
+- [x] analyze_survey
+- [x] rank_features
+- [x] tests
+Notes: ruff check and pytest pass (38 tests).
