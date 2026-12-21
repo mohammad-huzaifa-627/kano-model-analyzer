@@ -70,3 +70,38 @@ To test the executable, run:
 Replace `survey.csv` with the path to your Google Forms survey export. The
 analysis writes a results CSV and PNG charts to the specified output folder.
 The API can be tested at `http://127.0.0.1:8000/docs` while the server is running.
+
+## Linux
+
+To run Kano Model Analyzer from source:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+kano analyze survey.csv
+```
+
+To build a single-file Linux executable on Linux:
+
+```bash
+./release/build_linux.sh
+```
+
+The binary is created at `dist/kano`.
+
+## Releases
+
+Download the Windows zip or Linux tarball from the repository's GitHub Releases
+page. On Windows, double-click `Kano-Launcher.bat` or drag a CSV file onto it.
+On Linux, run `./install-menu-entry.sh` once and open Kano Analyzer from the app
+menu, or run `./kano-launcher.sh` in a terminal. See `USAGE.txt` in each package
+for launcher details.
+
+To create a release, tag and push the version; GitHub Actions builds both packages
+and publishes the GitHub Release:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```

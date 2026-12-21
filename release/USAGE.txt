@@ -1,0 +1,17 @@
+Kano Model Analyzer
+
+Windows:
+- Double-click Kano-Launcher.bat to open an interactive command window.
+- Or drag a CSV file onto Kano-Launcher.bat to analyze it automatically.
+- If SmartScreen warns, click "More info", then "Run anyway".
+
+Linux:
+- Run ./install-menu-entry.sh once, then open "Kano Analyzer" from the app menu.
+- Or run ./kano-launcher.sh in a terminal.
+- If your file manager opens scripts as text, enable "run executable text files"
+  or use the application menu entry.
+
+Example commands:
+  kano analyze survey.csv
+  kano suggest <url>
+  kano serve
