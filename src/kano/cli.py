@@ -1,11 +1,12 @@
 """Command-line application interface."""
 
 import argparse
+import csv
 import sys
 import traceback
 from pathlib import Path
 
-from kano import analysis, exporter, loader, report
+from kano import analysis, exporter, loader, report, scraper
 from kano.exceptions import KanoError
 
 
@@ -39,6 +40,22 @@ def _build_parser() -> argparse.ArgumentParser:
         default=argparse.SUPPRESS,
         help="Show unexpected error tracebacks",
     )
+
+    suggest = commands.add_parser("suggest", help="Suggest feature candidates from web pages")
+    suggest.add_argument("urls", nargs="+", help="HTTP or HTTPS page URLs to scrape")
+    suggest.add_argument("--out", type=Path, help="Write candidate features to a CSV file")
+    suggest.add_argument(
+        "--max-concurrent",
+        type=int,
+        default=5,
+        help="Maximum number of pages to fetch concurrently (default: 5)",
+    )
+    suggest.add_argument(
+        "--debug",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="Show unexpected error tracebacks",
+    )
     return parser
 
 
@@ -63,6 +80,33 @@ def _serve(args: argparse.Namespace) -> None:
     uvicorn.run("kano.api:app", host=args.host, port=args.port)
 
 
+def _suggest(args: argparse.Namespace) -> bool:
+    """Scrape pages, display candidate features, and optionally export them."""
+    features_by_url, errors_by_url = scraper.suggest_features(
+        args.urls, max_concurrent=args.max_concurrent
+    )
+    for url, features in features_by_url.items():
+        print(url)
+        if features:
+            for index, feature in enumerate(features, start=1):
+                print(f"  {index}. {feature}")
+        else:
+            print("  No candidate features found.")
+
+    for url, error in errors_by_url.items():
+        print(f"Failed: {url}: {error}", file=sys.stderr)
+
+    if args.out is not None:
+        with args.out.open("w", newline="", encoding="utf-8") as output_file:
+            writer = csv.writer(output_file)
+            writer.writerow(["source_url", "candidate_feature"])
+            for url, features in features_by_url.items():
+                for feature in features:
+                    writer.writerow([url, feature])
+
+    return any(features for features in features_by_url.values())
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run the command-line application and return its process exit code."""
     try:
@@ -73,8 +117,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "analyze":
             _analyze(args)
-        else:
+        elif args.command == "serve":
             _serve(args)
+        else:
+            return 0 if _suggest(args) else 1
     except KanoError as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1

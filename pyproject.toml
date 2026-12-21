@@ -14,13 +14,14 @@ dependencies = [
     "tabulate",
     "fastapi",
     "uvicorn",
+    "httpx",
+    "beautifulsoup4",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest",
     "ruff",
-    "httpx",
     "pyinstaller",
 ]
 
